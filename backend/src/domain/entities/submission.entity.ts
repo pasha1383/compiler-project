@@ -40,6 +40,8 @@ export class AnalysisResult {
   similarityScores: SimilarityScore[];
   overallSimilarity: number;
   astScore?: number;
+  cfgScore?: number;
+  finalVerdict?: boolean;
   createdAt: Date;
   completedAt?: Date;
   errorMessage?: string;

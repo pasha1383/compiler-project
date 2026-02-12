@@ -8,14 +8,19 @@ import { SubmissionController } from '../infrastructure/adapters/controllers/sub
 import { PlagiarismController } from '../infrastructure/adapters/controllers/plagiarism.controller';
 import { TokenAnalysisController } from '../infrastructure/adapters/controllers/token-analysis.controller';
 import { ASTAnalysisController } from '../infrastructure/adapters/controllers/ast-analysis.controller';
+import { CFGAnalysisController } from '../infrastructure/adapters/controllers/cfg-analysis.controller';
 import { SubmissionUseCase } from '../application/use-cases/submission.use-case';
 import { PlagiarismDetectionUseCase } from '../application/use-cases/plagiarism-detection.use-case';
 import { CompareTokensUseCase } from '../application/use-cases/compare-tokens.use-case';
 import { CompareASTUseCaseV2 } from '../application/use-cases/compare-ast-v2.use-case';
+import { CompareCFGUseCase } from '../application/use-cases/compare-cfg.use-case';
+import { GetSubmissionHistoryUseCase } from '../application/use-cases/get-submission-history.use-case';
 import { LexerService } from '../infrastructure/services/lexer.service';
 import { ParserService as OldParserService } from '../infrastructure/services/parser.service';
 import { ParserService as ParserServiceV2 } from '../infrastructure/services/parser-v2.service';
 import { AstComparator } from '../infrastructure/services/ast-comparator.service';
+import { CfgGeneratorService } from '../infrastructure/services/cfg-generator.service';
+import { CfgComparator } from '../infrastructure/services/cfg-comparator.service';
 import { SUBMISSION_REPOSITORY } from '../domain/repositories/submission.repository.interface';
 import { ANALYSIS_RESULT_REPOSITORY } from '../domain/repositories/analysis-result.repository.interface';
 import { LEXER_SERVICE } from '../domain/services/lexer.service.interface';
@@ -23,7 +28,13 @@ import { PARSER_SERVICE } from '../domain/services/parser.service.interface';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Submission, AnalysisResultTypeOrm])],
-  controllers: [SubmissionController, PlagiarismController, TokenAnalysisController, ASTAnalysisController],
+  controllers: [
+    SubmissionController, 
+    PlagiarismController, 
+    TokenAnalysisController, 
+    ASTAnalysisController,
+    CFGAnalysisController,
+  ],
   providers: [
     {
       provide: SUBMISSION_REPOSITORY,
@@ -44,10 +55,16 @@ import { PARSER_SERVICE } from '../domain/services/parser.service.interface';
     // V2 AST Analysis Services
     ParserServiceV2,
     AstComparator,
+    // CFG Analysis Services
+    CfgGeneratorService,
+    CfgComparator,
+    // Use Cases
     SubmissionUseCase,
     PlagiarismDetectionUseCase,
     CompareTokensUseCase,
     CompareASTUseCaseV2,
+    CompareCFGUseCase,
+    GetSubmissionHistoryUseCase,
   ],
 })
 export class PlagiarismModule {}
