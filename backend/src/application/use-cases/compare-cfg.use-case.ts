@@ -4,8 +4,7 @@ import { ISubmissionRepository, SUBMISSION_REPOSITORY } from '../../domain/repos
 import { IAnalysisResultRepository, ANALYSIS_RESULT_REPOSITORY } from '../../domain/repositories/analysis-result.repository.interface';
 import { AnalysisStatus, SimilarityLevel } from '../../domain/entities/submission.entity';
 import { ParserService } from '../../infrastructure/services/parser-v2.service';
-import { CfgGeneratorService } from '../../infrastructure/services/cfg-generator.service';
-import { CfgComparator } from '../../infrastructure/services/cfg-comparator.service';
+import { CfgGeneratorService, CfgComparatorService } from '../../domain/cfg';
 
 export interface CompareCFGInput {
   submissionId1: string;
@@ -26,7 +25,7 @@ export class CompareCFGUseCase {
     private readonly lexerService: ILexerService,
     private readonly parserService: ParserService,
     private readonly cfgGeneratorService: CfgGeneratorService,
-    private readonly cfgComparator: CfgComparator,
+    private readonly cfgComparator: CfgComparatorService,
     @Inject(SUBMISSION_REPOSITORY)
     private readonly submissionRepository: ISubmissionRepository,
     @Inject(ANALYSIS_RESULT_REPOSITORY)
@@ -93,8 +92,8 @@ export class CompareCFGUseCase {
 
       // Generate CFG from AST
       console.log('Generating CFG...');
-      const cfg1 = this.cfgGeneratorService.generate(ast1);
-      const cfg2 = this.cfgGeneratorService.generate(ast2);
+      const cfg1 = this.cfgGeneratorService.generate(ast1 as any);
+      const cfg2 = this.cfgGeneratorService.generate(ast2 as any);
       
       console.log('CFG 1 - Blocks:', cfg1.totalBlocks, 'Edges:', cfg1.totalEdges);
       console.log('CFG 2 - Blocks:', cfg2.totalBlocks, 'Edges:', cfg2.totalEdges);
