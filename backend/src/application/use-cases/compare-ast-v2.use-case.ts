@@ -105,8 +105,9 @@ export class CompareASTUseCaseV2 {
       console.log('Comparing ASTs...');
       const comparisonResult = this.astComparator.compare(ast1, ast2);
       
-      const astSimilarity = Math.round(comparisonResult.similarity * 100) / 100;
-      console.log('AST Similarity:', astSimilarity);
+      // Convert from 0-1 to 0-100 scale
+      const astSimilarity = Math.round(comparisonResult.similarity * 100);
+      console.log('AST Similarity:', astSimilarity, '%');
       console.log('Details:', comparisonResult.details);
 
       // Fetch existing scores to combine
@@ -123,9 +124,9 @@ export class CompareASTUseCaseV2 {
         },
       ];
       
-      // Calculate combined overall similarity
+      // Calculate combined overall similarity (already in 0-100 scale)
       const overallSimilarity = combinedScores.length > 0
-        ? Math.round((combinedScores.reduce((sum, s) => sum + s.score, 0) / combinedScores.length) * 100) / 100
+        ? Math.round((combinedScores.reduce((sum, s) => sum + s.score, 0) / combinedScores.length))
         : astSimilarity;
 
       // Update analysis result

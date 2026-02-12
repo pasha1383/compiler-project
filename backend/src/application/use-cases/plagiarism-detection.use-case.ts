@@ -48,10 +48,10 @@ export class PlagiarismDetectionUseCase {
       submissionId2: dto.submissionId2,
     }, tokenResult.analysisResultId);
 
-    // Calculate combined overall similarity (average of token and AST)
+    // Calculate combined overall similarity (average of token and AST, both in 0-100 scale)
     const combinedSimilarity = Math.round(
-      ((tokenResult.tokenSimilarity + astResult.astSimilarity) / 2) * 100
-    ) / 100;
+      (tokenResult.tokenSimilarity + astResult.astSimilarity) / 2
+    );
 
     // Update the analysis result with combined scores
     await this.analysisResultRepository.update(tokenResult.analysisResultId, {

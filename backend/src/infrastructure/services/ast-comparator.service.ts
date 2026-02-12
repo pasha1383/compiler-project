@@ -30,57 +30,79 @@ export class AstComparator {
    * Compare two ASTs and return structural similarity score
    */
   compare(ast1: AST, ast2: AST): ASTComparisonResult {
+    console.log('=== AST COMPARATOR START ===');
+    console.log('AST 1 nodes:', ast1.nodeCount, 'language:', ast1.language);
+    console.log('AST 2 nodes:', ast2.nodeCount, 'language:', ast2.language);
+    
     // Normalize both ASTs (replace identifiers with placeholders)
+    console.log('Normalizing ASTs...');
     const normalizedAst1 = this.normalizeAST(ast1);
     const normalizedAst2 = this.normalizeAST(ast2);
+    console.log('Normalization complete');
 
     // Count total nodes
     const totalNodes1 = normalizedAst1.nodeCount;
     const totalNodes2 = normalizedAst2.nodeCount;
     const maxNodes = Math.max(totalNodes1, totalNodes2);
+    
+    console.log('Total nodes - AST1:', totalNodes1, 'AST2:', totalNodes2, 'Max:', maxNodes);
 
     // Perform structural comparison
+    console.log('Comparing root nodes...');
     const matchResult = this.compareNodes(
       normalizedAst1.root,
       normalizedAst2.root
     );
+    
+    console.log('Comparison complete. Matches:', matchResult.matches, 'Details:', matchResult.details.length);
 
     // Calculate normalized similarity (0.0 to 1.0)
     let similarity: number;
     if (maxNodes === 0) {
+      console.log('Both ASTs empty, similarity = 1.0');
       similarity = 1.0; // Both empty = identical
     } else {
       similarity = matchResult.matches / maxNodes;
+      console.log(`Similarity calculation: ${matchResult.matches} / ${maxNodes} = ${similarity}`);
     }
 
-    return {
+    const result = {
       similarity: Math.round(similarity * 100) / 100,
       matchedNodes: matchResult.matches,
       totalNodes: maxNodes,
-      details: `Matched ${matchResult.matches}/${maxNodes} nodes. ${matchResult.details.join(', ')}`,
+      details: `Matched ${matchResult.matches}/${maxNodes} nodes. ${matchResult.details.slice(0, 3).join(', ')}${matchResult.details.length > 3 ? '...' : ''}`,
     };
+    
+    console.log('=== AST COMPARATOR END ===');
+    console.log('Final similarity (0-1):', result.similarity);
+    
+    return result;
   }
 
   /**
    * Recursively compare two nodes and count structural matches
    */
-  private compareNodes(node1: ASTNode, node2: ASTNode): { matches: number; details: string[] } {
+  private compareNodes(node1: ASTNode, node2: ASTNode, depth = 0): { matches: number; details: string[] } {
+    const indent = '  '.repeat(depth);
     let matches = 0;
     const details: string[] = [];
 
     // Check if node types match
     if (node1.type !== node2.type) {
       // Structural mismatch - return 0 for this branch
+      console.log(`${indent}❌ Type mismatch: ${node1.type} vs ${node2.type}`);
       return { matches: 0, details: [`Type mismatch: ${node1.type} vs ${node2.type}`] };
     }
 
     // Types match - count this node
     matches += 1;
+    console.log(`${indent}✓ ${node1.type} matches`);
 
     // Compare based on specific node type for additional structure validation
     const structureMatch = this.compareNodeStructure(node1, node2);
     if (!structureMatch.valid) {
       details.push(structureMatch.message);
+      console.log(`${indent}⚠️  Structure issue: ${structureMatch.message}`);
     }
 
     // Recursively compare children
@@ -89,17 +111,22 @@ export class AstComparator {
 
     const maxChildren = Math.max(children1.length, children2.length);
     
+    if (maxChildren > 0) {
+      console.log(`${indent}  Comparing ${children1.length} vs ${children2.length} children`);
+    }
+    
     for (let i = 0; i < maxChildren; i++) {
       const child1 = children1[i];
       const child2 = children2[i];
 
       if (child1 && child2) {
-        const childResult = this.compareNodes(child1, child2);
+        const childResult = this.compareNodes(child1, child2, depth + 1);
         matches += childResult.matches;
         details.push(...childResult.details);
       } else if (child1 || child2) {
         // One has child, other doesn't - structural difference
         details.push(`Child count mismatch at ${node1.type}`);
+        console.log(`${indent}  ❌ Child ${i} mismatch at ${node1.type}`);
       }
     }
 
