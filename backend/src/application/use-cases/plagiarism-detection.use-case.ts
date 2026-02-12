@@ -11,6 +11,7 @@ import {
 import { CompareTokensUseCase } from './compare-tokens.use-case';
 import { CompareASTRobustUseCase } from './compare-ast-robust.use-case';
 import { CompareSubmissionsDto } from '../dtos/compare-submissions.dto';
+import {CompareCFGUseCase} from "@/application/use-cases/compare-cfg.use-case";
 
 @Injectable()
 export class PlagiarismDetectionUseCase {
@@ -21,6 +22,7 @@ export class PlagiarismDetectionUseCase {
     private readonly submissionRepository: ISubmissionRepository,
     private readonly compareTokensUseCase: CompareTokensUseCase,
     private readonly compareASTUseCase: CompareASTRobustUseCase,
+    private readonly compareCFGUseCase: CompareCFGUseCase,
   ) {}
 
   async compareSubmissions(dto: CompareSubmissionsDto): Promise<AnalysisResult> {
@@ -48,9 +50,14 @@ export class PlagiarismDetectionUseCase {
       submissionId2: dto.submissionId2,
     }, tokenResult.analysisResultId);
 
+    const cfgResult = await this.compareCFGUseCase.execute({
+      submissionId1: dto.submissionId1,
+      submissionId2: dto.submissionId2,
+    }, tokenResult.analysisResultId)
+
     // Calculate combined overall similarity (average of token and AST, both in 0-100 scale)
     const combinedSimilarity = Math.round(
-      (tokenResult.tokenSimilarity + astResult.astSimilarity) / 2
+      (tokenResult.tokenSimilarity + astResult.astSimilarity + cfgResult.cfgSimilarity) / 3
     );
 
     // Determine final verdict (threshold: 70%)
@@ -69,9 +76,15 @@ export class PlagiarismDetectionUseCase {
           score: astResult.astSimilarity,
           details: `Robust AST (LCS): ${astResult.astSimilarity}%. ${astResult.details}`,
         },
+        {
+          level: SimilarityLevel.CFG,
+          score: cfgResult.cfgSimilarity,
+          details: `Robust AST (LCS): ${astResult.astSimilarity}%. ${astResult.details}`,
+        },
       ],
       overallSimilarity: combinedSimilarity,
       astScore: astResult.astSimilarity,
+      cfgScore: cfgResult.cfgSimilarity,
       finalVerdict: plagiarismDetected,
     });
 

@@ -11,6 +11,7 @@ import { ASTAnalysisController } from '../infrastructure/adapters/controllers/as
 import { CFGAnalysisController } from '../infrastructure/adapters/controllers/cfg-analysis.controller';
 import { SubmissionUseCase } from '../application/use-cases/submission.use-case';
 import { PlagiarismDetectionUseCase } from '../application/use-cases/plagiarism-detection.use-case';
+import { CompareAllUseCase } from '../application/use-cases/compare-all.use-case';
 import { CompareTokensUseCase } from '../application/use-cases/compare-tokens.use-case';
 import { CompareASTUseCaseV2 } from '../application/use-cases/compare-ast-v2.use-case';
 import { CompareASTRobustUseCase } from '../application/use-cases/compare-ast-robust.use-case';
@@ -20,8 +21,7 @@ import { LexerService } from '../infrastructure/services/lexer.service';
 import { ParserService as OldParserService } from '../infrastructure/services/parser.service';
 import { ParserService as ParserServiceV2 } from '../infrastructure/services/parser-v2.service';
 import { AstComparator } from '../infrastructure/services/ast-comparator.service';
-import { CfgGeneratorService } from '../infrastructure/services/cfg-generator.service';
-import { CfgComparator } from '../infrastructure/services/cfg-comparator.service';
+import { CfgGeneratorService, CfgComparatorService } from '../domain/cfg';
 import { RobustParserService } from '../domain/ast/parser.service';
 import { RobustAstComparatorService } from '../domain/ast/ast-comparator.service';
 import { SUBMISSION_REPOSITORY } from '../domain/repositories/submission.repository.interface';
@@ -58,9 +58,9 @@ import { PARSER_SERVICE } from '../domain/services/parser.service.interface';
     // V2 AST Analysis Services
     ParserServiceV2,
     AstComparator,
-    // CFG Analysis Services
+    // CFG Analysis Services (Phase 3)
     CfgGeneratorService,
-    CfgComparator,
+    CfgComparatorService,
     // Robust AST Services (Phase 2)
     RobustParserService,
     RobustAstComparatorService,
@@ -72,6 +72,7 @@ import { PARSER_SERVICE } from '../domain/services/parser.service.interface';
     CompareASTRobustUseCase,
     CompareCFGUseCase,
     GetSubmissionHistoryUseCase,
+    CompareAllUseCase,
   ],
 })
 export class PlagiarismModule {}
