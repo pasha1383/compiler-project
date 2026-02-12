@@ -30,7 +30,7 @@ export interface CompareAllInput {
 }
 
 export interface CompareAllOutput {
-  analysisResultId: string;
+  id: string;
   similarityScores: any[];
   overallSimilarity: number;
   finalVerdict: boolean;
@@ -191,7 +191,7 @@ export class CompareAllUseCase {
       console.log('=== COMPARE ALL USE CASE COMPLETE ===');
 
       return {
-        analysisResultId: updatedResult.id,
+        id: updatedResult.id,
         similarityScores,
         overallSimilarity,
         finalVerdict,
