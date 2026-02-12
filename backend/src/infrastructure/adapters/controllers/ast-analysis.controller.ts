@@ -1,7 +1,7 @@
 import { Controller, Post, UseInterceptors, UploadedFiles, BadRequestException, Body } from '@nestjs/common';
 import { FileFieldsInterceptor } from '@nestjs/platform-express';
 import { SubmissionUseCase } from '../../../application/use-cases/submission.use-case';
-import { CompareASTUseCase } from '../../../application/use-cases/compare-ast.use-case';
+import { CompareASTUseCaseV2 } from '../../../application/use-cases/compare-ast-v2.use-case';
 
 interface UploadedFile {
   fieldname: string;
@@ -16,7 +16,7 @@ interface UploadedFile {
 export class ASTAnalysisController {
   constructor(
     private readonly submissionUseCase: SubmissionUseCase,
-    private readonly compareASTUseCase: CompareASTUseCase,
+    private readonly compareASTUseCase: CompareASTUseCaseV2,
   ) {}
 
   @Post('ast')
@@ -80,7 +80,7 @@ export class ASTAnalysisController {
           },
           analysisResultId: result.analysisResultId,
           astSimilarity: result.astSimilarity,
-          treeDistance: result.treeDistance,
+          details: result.details,
           status: result.status,
         },
       };

@@ -9,7 +9,7 @@ import {
   SUBMISSION_REPOSITORY 
 } from '../../domain/repositories/submission.repository.interface';
 import { CompareTokensUseCase } from './compare-tokens.use-case';
-import { CompareASTUseCase } from './compare-ast.use-case';
+import { CompareASTUseCaseV2 } from './compare-ast-v2.use-case';
 import { CompareSubmissionsDto } from '../dtos/compare-submissions.dto';
 
 @Injectable()
@@ -20,7 +20,7 @@ export class PlagiarismDetectionUseCase {
     @Inject(SUBMISSION_REPOSITORY)
     private readonly submissionRepository: ISubmissionRepository,
     private readonly compareTokensUseCase: CompareTokensUseCase,
-    private readonly compareASTUseCase: CompareASTUseCase,
+    private readonly compareASTUseCase: CompareASTUseCaseV2,
   ) {}
 
   async compareSubmissions(dto: CompareSubmissionsDto): Promise<AnalysisResult> {
@@ -64,7 +64,7 @@ export class PlagiarismDetectionUseCase {
         {
           level: SimilarityLevel.AST,
           score: astResult.astSimilarity,
-          details: `AST-based similarity, Tree Distance: ${astResult.treeDistance}`,
+          details: `AST-based similarity: ${astResult.astSimilarity}%. ${astResult.details}`,
         },
       ],
       overallSimilarity: combinedSimilarity,

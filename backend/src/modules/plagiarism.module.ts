@@ -11,9 +11,11 @@ import { ASTAnalysisController } from '../infrastructure/adapters/controllers/as
 import { SubmissionUseCase } from '../application/use-cases/submission.use-case';
 import { PlagiarismDetectionUseCase } from '../application/use-cases/plagiarism-detection.use-case';
 import { CompareTokensUseCase } from '../application/use-cases/compare-tokens.use-case';
-import { CompareASTUseCase } from '../application/use-cases/compare-ast.use-case';
+import { CompareASTUseCaseV2 } from '../application/use-cases/compare-ast-v2.use-case';
 import { LexerService } from '../infrastructure/services/lexer.service';
-import { ParserService } from '../infrastructure/services/parser.service';
+import { ParserService as OldParserService } from '../infrastructure/services/parser.service';
+import { ParserService as ParserServiceV2 } from '../infrastructure/services/parser-v2.service';
+import { AstComparator } from '../infrastructure/services/ast-comparator.service';
 import { SUBMISSION_REPOSITORY } from '../domain/repositories/submission.repository.interface';
 import { ANALYSIS_RESULT_REPOSITORY } from '../domain/repositories/analysis-result.repository.interface';
 import { LEXER_SERVICE } from '../domain/services/lexer.service.interface';
@@ -37,12 +39,15 @@ import { PARSER_SERVICE } from '../domain/services/parser.service.interface';
     },
     {
       provide: PARSER_SERVICE,
-      useClass: ParserService,
+      useClass: OldParserService,
     },
+    // V2 AST Analysis Services
+    ParserServiceV2,
+    AstComparator,
     SubmissionUseCase,
     PlagiarismDetectionUseCase,
     CompareTokensUseCase,
-    CompareASTUseCase,
+    CompareASTUseCaseV2,
   ],
 })
 export class PlagiarismModule {}
