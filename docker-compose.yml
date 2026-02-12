@@ -6,8 +6,8 @@ services:
     container_name: plagiarism_db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ps13831383
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
       POSTGRES_DB: plagiarism_db
     ports:
       - "5432:5432"
@@ -16,7 +16,7 @@ services:
     networks:
       - plagiarism-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U admin"]
+      test: ["CMD-SHELL", "pg_isready -U admin -d plagiarism_db"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -33,9 +33,11 @@ services:
       NODE_ENV: production
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USERNAME: postgres
-      DB_PASSWORD: ps13831383
-      DB_DATABASE: plagiarism_db
+      DB_USERNAME: admin
+      DB_PASSWORD: admin
+      DB_NAME: plagiarism_db
+      DB_SYNC: true
+      DB_LOGGING: false
     depends_on:
       postgres:
         condition: service_healthy
