@@ -36,15 +36,17 @@ export class PlagiarismDetectionUseCase {
     }
 
     // Perform both token and AST comparison
+    // First do token comparison which creates the analysis result
     const tokenResult = await this.compareTokensUseCase.execute({
       submissionId1: dto.submissionId1,
       submissionId2: dto.submissionId2,
     });
 
+    // Then do AST comparison using the same analysis result
     const astResult = await this.compareASTUseCase.execute({
       submissionId1: dto.submissionId1,
       submissionId2: dto.submissionId2,
-    });
+    }, tokenResult.analysisResultId);
 
     // Calculate combined overall similarity (average of token and AST)
     const combinedSimilarity = Math.round(
