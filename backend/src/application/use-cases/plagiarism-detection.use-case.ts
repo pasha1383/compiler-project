@@ -8,6 +8,7 @@ import {
   ISubmissionRepository, 
   SUBMISSION_REPOSITORY 
 } from '../../domain/repositories/submission.repository.interface';
+import { CompareTokensUseCase } from './compare-tokens.use-case';
 import { CompareSubmissionsDto } from '../dtos/compare-submissions.dto';
 
 @Injectable()
@@ -17,6 +18,7 @@ export class PlagiarismDetectionUseCase {
     private readonly analysisResultRepository: IAnalysisResultRepository,
     @Inject(SUBMISSION_REPOSITORY)
     private readonly submissionRepository: ISubmissionRepository,
+    private readonly compareTokensUseCase: CompareTokensUseCase,
   ) {}
 
   async compareSubmissions(dto: CompareSubmissionsDto): Promise<AnalysisResult> {
@@ -31,14 +33,17 @@ export class PlagiarismDetectionUseCase {
       throw new NotFoundException(`Submission with ID ${dto.submissionId2} not found`);
     }
 
-    // Create analysis result
-    const analysisResult = await this.analysisResultRepository.create({
+    // Perform token comparison immediately
+    const result = await this.compareTokensUseCase.execute({
       submissionId1: dto.submissionId1,
       submissionId2: dto.submissionId2,
-      status: AnalysisStatus.PENDING,
-      similarityScores: [],
-      overallSimilarity: 0,
     });
+
+    // Fetch and return the completed analysis result
+    const analysisResult = await this.analysisResultRepository.findById(result.analysisResultId);
+    if (!analysisResult) {
+      throw new NotFoundException('Analysis result not found after comparison');
+    }
 
     return analysisResult;
   }
