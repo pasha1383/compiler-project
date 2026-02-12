@@ -1,5 +1,5 @@
 import { Injectable, Inject, NotFoundException } from '@nestjs/common';
-import { AnalysisResult, AnalysisStatus } from '../../domain/entities/submission.entity';
+import { AnalysisResult, AnalysisStatus, SimilarityLevel } from '../../domain/entities/submission.entity';
 import { 
   IAnalysisResultRepository, 
   ANALYSIS_RESULT_REPOSITORY 
@@ -9,6 +9,7 @@ import {
   SUBMISSION_REPOSITORY 
 } from '../../domain/repositories/submission.repository.interface';
 import { CompareTokensUseCase } from './compare-tokens.use-case';
+import { CompareASTUseCase } from './compare-ast.use-case';
 import { CompareSubmissionsDto } from '../dtos/compare-submissions.dto';
 
 @Injectable()
@@ -19,6 +20,7 @@ export class PlagiarismDetectionUseCase {
     @Inject(SUBMISSION_REPOSITORY)
     private readonly submissionRepository: ISubmissionRepository,
     private readonly compareTokensUseCase: CompareTokensUseCase,
+    private readonly compareASTUseCase: CompareASTUseCase,
   ) {}
 
   async compareSubmissions(dto: CompareSubmissionsDto): Promise<AnalysisResult> {
@@ -33,14 +35,42 @@ export class PlagiarismDetectionUseCase {
       throw new NotFoundException(`Submission with ID ${dto.submissionId2} not found`);
     }
 
-    // Perform token comparison immediately
-    const result = await this.compareTokensUseCase.execute({
+    // Perform both token and AST comparison
+    const tokenResult = await this.compareTokensUseCase.execute({
       submissionId1: dto.submissionId1,
       submissionId2: dto.submissionId2,
     });
 
+    const astResult = await this.compareASTUseCase.execute({
+      submissionId1: dto.submissionId1,
+      submissionId2: dto.submissionId2,
+    });
+
+    // Calculate combined overall similarity (average of token and AST)
+    const combinedSimilarity = Math.round(
+      ((tokenResult.tokenSimilarity + astResult.astSimilarity) / 2) * 100
+    ) / 100;
+
+    // Update the analysis result with combined scores
+    await this.analysisResultRepository.update(tokenResult.analysisResultId, {
+      similarityScores: [
+        {
+          level: SimilarityLevel.TOKEN,
+          score: tokenResult.tokenSimilarity,
+          details: `Token-based similarity`,
+        },
+        {
+          level: SimilarityLevel.AST,
+          score: astResult.astSimilarity,
+          details: `AST-based similarity, Tree Distance: ${astResult.treeDistance}`,
+        },
+      ],
+      overallSimilarity: combinedSimilarity,
+      astScore: astResult.astSimilarity,
+    });
+
     // Fetch and return the completed analysis result
-    const analysisResult = await this.analysisResultRepository.findById(result.analysisResultId);
+    const analysisResult = await this.analysisResultRepository.findById(tokenResult.analysisResultId);
     if (!analysisResult) {
       throw new NotFoundException('Analysis result not found after comparison');
     }

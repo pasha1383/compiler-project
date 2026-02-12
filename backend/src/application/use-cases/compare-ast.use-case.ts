@@ -92,16 +92,18 @@ export class CompareASTUseCase {
       console.log('========================');
 
       // Update analysis result with AST score
+      const astScoreValue = Math.round(astSimilarity * 100) / 100;
       const updatedResult = await this.analysisResultRepository.update(analysisResult.id, {
         status: AnalysisStatus.COMPLETED,
         similarityScores: [
           {
             level: SimilarityLevel.AST,
-            score: Math.round(astSimilarity * 100) / 100,
+            score: astScoreValue,
             details: `Tree Edit Distance: ${treeEditResult.distance}, Nodes: ${ast1.nodeCount} vs ${ast2.nodeCount}`,
           },
         ],
-        overallSimilarity: Math.round(astSimilarity * 100) / 100,
+        overallSimilarity: astScoreValue,
+        astScore: astScoreValue,
         completedAt: new Date(),
       });
 
