@@ -13,6 +13,7 @@ import { SubmissionUseCase } from '../application/use-cases/submission.use-case'
 import { PlagiarismDetectionUseCase } from '../application/use-cases/plagiarism-detection.use-case';
 import { CompareTokensUseCase } from '../application/use-cases/compare-tokens.use-case';
 import { CompareASTUseCaseV2 } from '../application/use-cases/compare-ast-v2.use-case';
+import { CompareASTRobustUseCase } from '../application/use-cases/compare-ast-robust.use-case';
 import { CompareCFGUseCase } from '../application/use-cases/compare-cfg.use-case';
 import { GetSubmissionHistoryUseCase } from '../application/use-cases/get-submission-history.use-case';
 import { LexerService } from '../infrastructure/services/lexer.service';
@@ -21,6 +22,8 @@ import { ParserService as ParserServiceV2 } from '../infrastructure/services/par
 import { AstComparator } from '../infrastructure/services/ast-comparator.service';
 import { CfgGeneratorService } from '../infrastructure/services/cfg-generator.service';
 import { CfgComparator } from '../infrastructure/services/cfg-comparator.service';
+import { RobustParserService } from '../domain/ast/parser.service';
+import { RobustAstComparatorService } from '../domain/ast/ast-comparator.service';
 import { SUBMISSION_REPOSITORY } from '../domain/repositories/submission.repository.interface';
 import { ANALYSIS_RESULT_REPOSITORY } from '../domain/repositories/analysis-result.repository.interface';
 import { LEXER_SERVICE } from '../domain/services/lexer.service.interface';
@@ -58,11 +61,15 @@ import { PARSER_SERVICE } from '../domain/services/parser.service.interface';
     // CFG Analysis Services
     CfgGeneratorService,
     CfgComparator,
+    // Robust AST Services (Phase 2)
+    RobustParserService,
+    RobustAstComparatorService,
     // Use Cases
     SubmissionUseCase,
     PlagiarismDetectionUseCase,
     CompareTokensUseCase,
     CompareASTUseCaseV2,
+    CompareASTRobustUseCase,
     CompareCFGUseCase,
     GetSubmissionHistoryUseCase,
   ],
