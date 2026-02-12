@@ -9,7 +9,7 @@ import {
   SUBMISSION_REPOSITORY 
 } from '../../domain/repositories/submission.repository.interface';
 import { CompareTokensUseCase } from './compare-tokens.use-case';
-import { CompareASTUseCaseV2 } from './compare-ast-v2.use-case';
+import { CompareASTRobustUseCase } from './compare-ast-robust.use-case';
 import { CompareSubmissionsDto } from '../dtos/compare-submissions.dto';
 
 @Injectable()
@@ -20,7 +20,7 @@ export class PlagiarismDetectionUseCase {
     @Inject(SUBMISSION_REPOSITORY)
     private readonly submissionRepository: ISubmissionRepository,
     private readonly compareTokensUseCase: CompareTokensUseCase,
-    private readonly compareASTUseCase: CompareASTUseCaseV2,
+    private readonly compareASTUseCase: CompareASTRobustUseCase,
   ) {}
 
   async compareSubmissions(dto: CompareSubmissionsDto): Promise<AnalysisResult> {
@@ -53,6 +53,9 @@ export class PlagiarismDetectionUseCase {
       (tokenResult.tokenSimilarity + astResult.astSimilarity) / 2
     );
 
+    // Determine final verdict (threshold: 70%)
+    const plagiarismDetected = combinedSimilarity >= 70;
+
     // Update the analysis result with combined scores
     await this.analysisResultRepository.update(tokenResult.analysisResultId, {
       similarityScores: [
@@ -64,11 +67,12 @@ export class PlagiarismDetectionUseCase {
         {
           level: SimilarityLevel.AST,
           score: astResult.astSimilarity,
-          details: `AST-based similarity: ${astResult.astSimilarity}%. ${astResult.details}`,
+          details: `Robust AST (LCS): ${astResult.astSimilarity}%. ${astResult.details}`,
         },
       ],
       overallSimilarity: combinedSimilarity,
       astScore: astResult.astSimilarity,
+      finalVerdict: plagiarismDetected,
     });
 
     // Fetch and return the completed analysis result
