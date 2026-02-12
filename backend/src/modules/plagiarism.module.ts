@@ -7,17 +7,21 @@ import { AnalysisResultRepository } from '../infrastructure/adapters/repositorie
 import { SubmissionController } from '../infrastructure/adapters/controllers/submission.controller';
 import { PlagiarismController } from '../infrastructure/adapters/controllers/plagiarism.controller';
 import { TokenAnalysisController } from '../infrastructure/adapters/controllers/token-analysis.controller';
+import { ASTAnalysisController } from '../infrastructure/adapters/controllers/ast-analysis.controller';
 import { SubmissionUseCase } from '../application/use-cases/submission.use-case';
 import { PlagiarismDetectionUseCase } from '../application/use-cases/plagiarism-detection.use-case';
 import { CompareTokensUseCase } from '../application/use-cases/compare-tokens.use-case';
+import { CompareASTUseCase } from '../application/use-cases/compare-ast.use-case';
 import { LexerService } from '../infrastructure/services/lexer.service';
+import { ParserService } from '../infrastructure/services/parser.service';
 import { SUBMISSION_REPOSITORY } from '../domain/repositories/submission.repository.interface';
 import { ANALYSIS_RESULT_REPOSITORY } from '../domain/repositories/analysis-result.repository.interface';
 import { LEXER_SERVICE } from '../domain/services/lexer.service.interface';
+import { PARSER_SERVICE } from '../domain/services/parser.service.interface';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Submission, AnalysisResultTypeOrm])],
-  controllers: [SubmissionController, PlagiarismController, TokenAnalysisController],
+  controllers: [SubmissionController, PlagiarismController, TokenAnalysisController, ASTAnalysisController],
   providers: [
     {
       provide: SUBMISSION_REPOSITORY,
@@ -31,9 +35,14 @@ import { LEXER_SERVICE } from '../domain/services/lexer.service.interface';
       provide: LEXER_SERVICE,
       useClass: LexerService,
     },
+    {
+      provide: PARSER_SERVICE,
+      useClass: ParserService,
+    },
     SubmissionUseCase,
     PlagiarismDetectionUseCase,
     CompareTokensUseCase,
+    CompareASTUseCase,
   ],
 })
 export class PlagiarismModule {}

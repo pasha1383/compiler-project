@@ -39,6 +39,7 @@ export class AnalysisResult {
   status: AnalysisStatus;
   similarityScores: SimilarityScore[];
   overallSimilarity: number;
+  astScore?: number;
   createdAt: Date;
   completedAt?: Date;
   errorMessage?: string;

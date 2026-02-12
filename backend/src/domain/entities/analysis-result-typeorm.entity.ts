@@ -25,6 +25,9 @@ export class AnalysisResultTypeOrm {
   @Column({ name: 'overall_similarity', type: 'decimal', precision: 5, scale: 2, default: 0 })
   overallSimilarity: number;
 
+  @Column({ name: 'ast_score', type: 'decimal', precision: 5, scale: 2, nullable: true })
+  astScore?: number;
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

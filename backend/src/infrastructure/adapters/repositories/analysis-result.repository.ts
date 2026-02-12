@@ -56,6 +56,7 @@ export class AnalysisResultRepository implements IAnalysisResultRepository {
       status: result.status,
       similarityScores: result.similarityScores,
       overallSimilarity: result.overallSimilarity,
+      astScore: result.astScore,
       createdAt: result.createdAt,
       completedAt: result.completedAt,
       errorMessage: result.errorMessage,
