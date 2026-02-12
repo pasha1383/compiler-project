@@ -18,13 +18,33 @@ export class SubmissionRepository implements ISubmissionRepository {
   }
 
   async findById(id: string): Promise<SubmissionEntity | null> {
+    console.log('=== REPOSITORY findById ===');
+    console.log('Looking for submission ID:', id);
     const submission = await this.repository.findOne({ where: { id } });
+    console.log('Found submission:', submission ? 'YES' : 'NO');
+    if (submission) {
+      console.log('Content length:', submission.content?.length);
+      console.log('Content is empty:', !submission.content || submission.content.length === 0);
+      console.log('Content (first 50 chars):', submission.content?.substring(0, 50));
+    }
+    console.log('==========================');
     return submission ? this.toDomainEntity(submission) : null;
   }
 
   async create(submission: Partial<SubmissionEntity>): Promise<SubmissionEntity> {
+    console.log('=== REPOSITORY CREATE ===');
+    console.log('Creating submission with filename:', submission.filename);
+    console.log('Content length:', submission.content?.length);
+    console.log('Content is empty:', !submission.content || submission.content.length === 0);
+    console.log('Content (first 50 chars):', submission.content?.substring(0, 50));
+    
     const newSubmission = this.repository.create(submission);
     const saved = await this.repository.save(newSubmission);
+    
+    console.log('Saved submission ID:', saved.id);
+    console.log('Saved content length:', saved.content?.length);
+    console.log('==========================');
+    
     return this.toDomainEntity(saved);
   }
 
