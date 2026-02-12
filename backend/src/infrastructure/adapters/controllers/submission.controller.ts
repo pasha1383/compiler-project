@@ -19,7 +19,10 @@ export class SubmissionController {
   @Post()
   @HttpCode(HttpStatus.CREATED)
   async createSubmission(@Body() createDto: CreateSubmissionDto) {
-    return this.submissionUseCase.createSubmission(createDto);
+    console.log('[SubmissionController] Creating submission:', createDto.filename);
+    const result = await this.submissionUseCase.createSubmission(createDto);
+    console.log('[SubmissionController] Submission created with ID:', result.id);
+    return result;
   }
 
   @Put(':id')
@@ -27,12 +30,14 @@ export class SubmissionController {
     @Param('id') id: string,
     @Body() updateDto: UpdateSubmissionDto,
   ) {
+    console.log('[SubmissionController] Updating submission:', id);
     return this.submissionUseCase.updateSubmission(id, updateDto);
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   async deleteSubmission(@Param('id') id: string) {
+    console.log('[SubmissionController] Deleting submission:', id);
     await this.submissionUseCase.deleteSubmission(id);
   }
 }
